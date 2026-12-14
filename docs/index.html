@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Kilos o gramos? · Laboratorio de agrupamiento</title>
+<meta name="author" content="Alejandro Montejo de Luna">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#112e3d;font:17px/1.48 system-ui,sans-serif}
+header,footer,main{max-width:1180px;width:94%;margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header,footer{padding:18px 0;border-bottom:1px solid #bcc9c5}footer{margin-top:24px;border-top:1px solid #bcc9c5;border-bottom:0}
+a,summary{color:#006457;font-weight:650}summary{cursor:pointer;padding:7px 0}header strong,.cap{font:700 .79rem/1.4 system-ui;letter-spacing:.11em;text-transform:uppercase;color:#006457}
+small,footer,header a,.small{font-size:.9rem;color:#405967}h1{font-size:clamp(2rem,4vw,3.55rem);line-height:1.04;letter-spacing:-.05em;margin:28px 0 12px}
+h2,h3,p{margin:0 0 .65rem}h2{font-size:1.32rem;letter-spacing:-.02em}h3{font-size:1.05rem}
+article,section,.band{border:1px solid #cad6d0;border-radius:16px;background:white;padding:clamp(14px,2vw,22px);min-width:0}
+.band{margin:20px 0 15px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}.band label{font-size:1rem;font-weight:600}select,button{background:#fff;font:inherit;border:1px solid #aebfb9;border-radius:8px;color:#102e3d;padding:8px 12px;cursor:pointer;max-width:100%}button{font-weight:650;font-size:.95rem}button:hover,select:hover{border-color:#006457}button.primary{background:#006457;color:white}input{width:20px;height:20px;vertical-align:middle;accent-color:#006457}
+:focus-visible{outline:3px solid #cc550a;outline-offset:3px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+svg{display:block;width:100%;height:auto}.pill{border-radius:8px;padding:4px 10px;background:#edf3f3;font-weight:600;font-size:.9rem}
+.legend{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:.9rem;padding:10px 0}
+.legend span:before{content:'';display:inline-block;width:12px;height:12px;margin-right:8px;background:#007765;border-radius:50%}.legend span+span:before{background:#ce4b1b;border-radius:1px;transform:rotate(45deg)}
+#insight{background:#102e3d;color:white;display:flex;align-items:center;gap:24px;border-radius:14px;padding:16px 24px;margin:6px 0 16px}
+#ratio{font-size:clamp(2rem,3.8vw,3.2rem);font-weight:750;color:#c5f589;white-space:nowrap;letter-spacing:-.03em}
+#initial{background:#102e3d;color:white;margin-bottom:16px}#initial button{background:#c5f589;color:#153832;border:0}
+#trace{margin-top:12px;background:#eaf4ef;padding:14px;border-left:4px solid #006457;border-radius:6px}
+details{margin-top:12px;border-top:1px solid #cad6d0;padding-top:8px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem}td,th{text-align:right;padding:8px 5px;border-bottom:1px solid #d5dfda}td:first-child,th:first-child{text-align:left}
+[hidden]{display:none!important}.scroll{overflow:auto}#maskHint{line-height:1.45;margin:20px 0}.dim{font-size:.92rem;color:#36505c}
+@media(max-width:740px){body{font-size:16px}.grid{grid-template-columns:1fr}#insight{align-items:start;gap:6px;flex-direction:column}.band{gap:12px}.row{gap:8px}header{padding:12px 0}header strong{font-size:.72rem}}
+@media print{body{background:white;font-size:11pt}button,header a,footer a,#initial{display:none}#insight,#ratio{background:white;color:black}article,section,tr{break-inside:avoid}.grid{grid-template-columns:1fr 1fr}.scroll{overflow:visible}}
+</style></head>
+<body><header><strong>FP 5072 &nbsp; / &nbsp; Aprendizaje no supervisado</strong><a href="https://github.com/alexmontejodeluna/fp-ia-clustering-5072">Material docente y código</a></header>
+<main><h1>¿Cambian los grupos al cambiar de unidad?</h1>
+<p>Una empresa agrupa envíos por distancia y peso. Elige dos grupos minimizando la suma de distancias cuadráticas a sus centros. Nadie ha cambiado los pedidos.</p>
+<div class="band">
+<label>Lote &nbsp;<select id="batch"><option value="train">Ajuste · 12 envíos</option><option value="test">Prueba · 6 envíos</option></select></label>
+<label>Comparar kg con &nbsp;<select id="unit"><option value="1000">Gramos</option><option value="100">Decagramos</option><option value="10">Hectogramos</option><option value="1">Kilogramos</option></select></label>
+<label><input type="checkbox" id="z"> Estandarizar ambas variables</label>
+<button id="reset">Reiniciar</button></div>
+<section id="initial" class="row"><strong>Antes de mirar, ¿qué pasará con los grupos?</strong><div class="row"><button id="same">Seguirán iguales</button><button id="change">Cambiarán</button></div></section>
+<div class="grid"><article><div class="row"><h2>Modelo en kg</h2><span class="pill" id="tag1"></span></div><div id="plot1"></div></article>
+<article><div class="row"><h2 id="right"></h2><span class="pill" id="tag2"></span></div><div id="plot2"></div></article></div>
+<div class="legend"><span>Grupo 1</span><span>Grupo 2</span> <small>Los ejes siempre muestran km y kg. Datos sintéticos.</small></div>
+<div id="result" hidden><div id="insight" aria-live="polite"><b id="ratio"></b><div><strong id="headline"></strong><div id="why"></div></div></div>
+<section><div class="row"><h2>Comprueba una pareja</h2><div><label>Envíos <select id="pair"></select></label></div></div><div id="trace"></div>
+<details><summary>Ver datos y grupos de este lote</summary><div class="scroll"><table><thead><tr><th>Envío</th><th>km</th><th>kg</th><th id="mass"></th><th>Grupo en kg</th><th id="newGroup"></th></tr></thead><tbody id="rows"></tbody></table></div></details>
+<details><summary>Qué se calcula y qué se puede concluir</summary>
+<p>Para cada configuración se comparan las 2.047 particiones de los doce envíos de ajuste en dos grupos no vacíos, sin contar dos veces el intercambio de etiquetas. Se optimiza exactamente el objetivo de k-medias para este ejemplo. Un algoritmo iterativo puede acabar en otro mínimo.</p>
+<p>Las medias y desviaciones típicas poblacionales se calculan solo con A–L. Los envíos M–R se asignan al centro más cercano sin volver a ajustar. El grupo 1 siempre contiene A en el ajuste. Comparamos parejas porque los nombres de los grupos son arbitrarios.</p>
+<p>Al estandarizar, se resta la media de cada variable y se divide por su desviación típica. Un cambio de unidades por un factor positivo se cancela. La estabilidad no indica qué grupos servirán para repartir cargas o planificar rutas.</p></details>
+<p class="dim" id="reply"></p></section></div>
+</main><footer><strong>Alejandro Montejo de Luna</strong><a href="https://github.com/alexmontejodeluna/fp-ia-clustering-5072/blob/main/FICHA.md">Ficha de trabajo</a><button onclick="window.print()">Imprimir</button></footer>
+<script>
+// Alejandro Montejo de Luna · k = 2, búsqueda exhaustiva en una muestra pequeña.
+'use strict';
+const Envios = (() => {
+  function parse(text) {
+    const [header, ...lines] = text.trim().split(/\r?\n/);
+    if (header !== 'id,km,kg,lote') throw Error('Cabecera inesperada');
+    const seen = new Set();
+    const rows = lines.map(line => {
+      const row = line.split(',');
+      const [id, km, kg, lote] = row;
+      if (row.length !== 4 || !/^[A-Z]$/.test(id) || seen.has(id)
+          || ![km, kg].every(x => /^\d+$/.test(x) && Number.isSafeInteger(+x) && +x > 0)
+          || !['ajuste', 'prueba'].includes(lote)) throw Error('Fila incorrecta: '+line);
+      seen.add(id);
+      return {id, km:+km, kg:+kg, lote};
+    });
+    const train = rows.filter(r => r.lote === 'ajuste');
+    const test = rows.filter(r => r.lote === 'prueba');
+    if (train.length < 3 || train.length > 16 || test.length < 2) throw Error('Tamaño de lote no admitido');
+    return {train, test};
+  }
+  const mean = values => values.reduce((a,b) => a+b,0)/values.length;
+  const centre = rows => [0,1].map(j => mean(rows.map(p => p[j])));
+  const dist = (a,b) => (a[0]-b[0])**2 + (a[1]-b[1])**2;
+  function fit(train, scale=1, normalize=false) {
+    if (!(scale>0 && Number.isFinite(scale))) throw Error('Escala inválida');
+    const units = r => [r.km, r.kg*scale];
+    const raw = train.map(units);
+    const mu = centre(raw);
+    const sd = mu.map((m,j) => Math.sqrt(mean(raw.map(p => (p[j]-m)**2))));
+    if (normalize && sd.some(v=>!v)) throw Error('Variable constante');
+    const project = r => units(r).map((v,j) => normalize ? (v-mu[j])/sd[j] : v);
+    const points = train.map(project);
+    // Fijar la primera fila en el grupo 0 evita contar dos veces cada partición.
+    let best = Infinity, next = Infinity, labels, centres;
+    const count = 2**(points.length-1)-1;
+    for (let mask=1; mask<=count; mask++) {
+      const assignment = points.map((_,i)=> i===0 ? 0 : (mask >> (i-1)) & 1);
+      const c = [0,1].map(g => centre(points.filter((_,i)=>assignment[i]===g)));
+      const sse = points.reduce((sum,p,i) => sum+dist(p,c[assignment[i]]),0);
+      if (sse < best) {
+        next=best; best=sse; labels=assignment; centres=c;
+      } else if (sse<next) next=sse;
+    }
+    const predict = r => Number(dist(project(r),centres[1]) < dist(project(r),centres[0]));
+    return {labels, centres, best, next, count, predict};
+  }
+  function pairs(rows, a, b) {
+    if (a.length!==rows.length || b.length!==rows.length) throw Error('Faltan asignaciones');
+    const result=[];
+    for (let i=0;i<rows.length;i++) for (let j=i+1;j<rows.length;j++) {
+      const before=a[i]===a[j], after=b[i]===b[j];
+      result.push({ids:rows[i].id+rows[j].id,before,after,changed:before!==after});
+    }
+    return result;
+  }
+  function compare({train,test},normalize=false,scale=1000) {
+    const a=fit(train,1,normalize), b=fit(train,scale,normalize);
+    function summary(rows,x,y) {
+      const all=pairs(rows,x,y);
+      return {ids:rows.map(r=>r.id).join(''),kg:x.join(''),converted:y.join(''),
+              pairs:all.length,changed:all.filter(p=>p.changed).map(p=>p.ids)};
+    }
+    return {partitions:a.count,train:summary(train,a.labels,b.labels),
+            test:summary(test,test.map(a.predict),test.map(b.predict))};
+  }
+  return {parse,fit,pairs,compare};
+})();
+if (typeof module !== 'undefined') module.exports = Envios;
+
+const csv="id,km,kg,lote\nA,20,2,ajuste\nB,35,3,ajuste\nC,50,5,ajuste\nD,22,15,ajuste\nE,42,18,ajuste\nF,65,21,ajuste\nG,150,3,ajuste\nH,170,7,ajuste\nI,192,4,ajuste\nJ,146,16,ajuste\nK,176,22,ajuste\nL,198,19,ajuste\nM,30,17,prueba\nN,55,4,prueba\nO,132,22,prueba\nP,167,6,prueba\nQ,92,8,prueba\nR,106,14,prueba\n", data=Envios.parse(csv), by=id=>document.getElementById(id);
+const show=(id,text)=>by(id).textContent=text, units={1:'kg',10:'hg',100:'dag',1000:'g'};
+let revealed=false, prediction=null;
+function chart(target,rows,labels){
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 480 300');svg.setAttribute('role','img');
+  const desc=rows.map((r,i)=>r.id+' · '+r.km+' km y '+r.kg+' kg'+(labels?', grupo '+(1+labels[i]):'')).join('. ');
+  svg.setAttribute('aria-label',desc);
+  function node(tag,attrs,t=''){
+    const n=document.createElementNS(ns,tag);
+    for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+    if(t)n.textContent=t;svg.append(n);return n;
+  }
+  const X=x=>44+x*1.86,Y=y=>255-y*9.5;
+  for(let x=0;x<=200;x+=50){
+    node('line',{x1:X(x),x2:X(x),y1:20,y2:255,stroke:'#dce4e2'});
+    node('text',{x:X(x),y:276,'text-anchor':'middle',fill:'#42616b','font-size':14},String(x));
+  }
+  for(let y=0;y<=24;y+=4){
+    node('line',{x1:44,x2:452,y1:Y(y),y2:Y(y),stroke:'#dce4e2'});
+    node('text',{x:32,y:Y(y)+5,'text-anchor':'end',fill:'#42616b','font-size':14},String(y));
+  }
+  node('text',{x:8,y:14,fill:'#405967','font-size':13},'kg');
+  node('text',{x:447,y:276,fill:'#405967','font-size':13},'km');
+  rows.forEach((r,i)=>{
+    const x=X(r.km),y=Y(r.kg),g=labels?labels[i]:null;
+    const mark=g===1?node('rect',{x:x-7,y:y-7,width:14,height:14,rx:1,transform:'rotate(45 '+x+' '+y+')',fill:'#ce4b1b'}):
+      node('circle',{cx:x,cy:y,r:8,fill:g===null?'#98a7a9':'#007765'});
+    const title=document.createElementNS(ns,'title');title.textContent=r.id+' · '+r.km+' km · '+r.kg+' kg';mark.append(title);
+    node('text',{x:x+12,y:y+5,fill:'#102e3d','font-size':15,'font-weight':700},r.id);
+  });
+  by(target).replaceChildren(svg);
+}
+function display(){
+  const batch=by('batch').value, scale=Number(by('unit').value), norm=by('z').checked;
+  const rows=data[batch],r=Envios.compare(data,norm,scale)[batch];
+  const a=Array.from(r.kg,Number), b=Array.from(r.converted,Number), unit=units[scale];
+  show('right','Modelo en '+unit);show('tag1',norm?'Estandarizado':'Sin estandarizar');
+  show('tag2',revealed?by('tag1').textContent:'Predice primero');
+  chart('plot1',rows,a);chart('plot2',rows,revealed?b:null);
+  by('initial').hidden=revealed;by('result').hidden=!revealed;
+  if(!revealed)return;
+  show('ratio',r.changed.length+' / '+r.pairs);
+  show('headline','Parejas que cambian de estar juntas a separadas o al revés.');
+  show('why',scale===1?'Ambos modelos usan las mismas unidades. Es el control.':norm?
+    'La conversión también multiplica la media y la desviación del peso. El factor se cancela.':
+    'Multiplicar el peso por '+scale+' multiplica por '+(scale**2).toLocaleString('es-ES')+' su contribución a la distancia cuadrática.');
+  const pairs=Envios.pairs(rows,a,b),pick=by('pair'),previous=pick.value;
+  pick.replaceChildren(...pairs.map(p=>new Option(p.ids.split('').join(' y '),p.ids)));
+  pick.value=pairs.some(p=>p.ids===previous)?previous:(r.changed[0]||pairs[0].ids);
+  function trace(){
+    const pair=pairs.find(p=>p.ids===pick.value);
+    const status=x=>x?'juntos':'separados';
+    const values=rows.filter(v=>pair.ids.includes(v.id)).map(v=>v.id+' ('+v.km+' km, '+v.kg+' kg)').join(' y ');
+    show('trace',values+' · En kg, '+status(pair.before)+'. En '+unit+', '+status(pair.after)+'. '+(pair.changed?'Cambia la relación.':'Se mantiene la relación.'));
+  }
+  pick.onchange=trace;trace();
+  show('mass','Peso en '+unit);show('newGroup','Grupo convertido ('+unit+')');
+  by('rows').replaceChildren();rows.forEach((v,i)=>{
+    const tr=by('rows').insertRow();
+    [v.id,v.km,v.kg,v.kg*scale,a[i]+1,b[i]+1].forEach(t=>tr.insertCell().textContent=t);
+  });
+  show('reply',prediction===null?'Prueba otro lote y justifica qué criterio de agrupación sería útil.':
+    ((r.changed.length>0)===prediction?'Tu predicción coincide. ':'Tu predicción no coincide. ')+'Antes de cambiar los controles, explica el caso de una pareja.');
+}
+by('same').onclick=()=>{prediction=false;revealed=true;display()};
+by('change').onclick=()=>{prediction=true;revealed=true;display()};
+for(const key of ['batch','z','unit'])by(key).onchange=()=>{prediction=null;display()};
+by('reset').onclick=()=>{by('batch').value='train';by('unit').value='1000';by('z').checked=false;by('pair').replaceChildren();revealed=false;prediction=null;display()};
+display();
+</script></body></html>

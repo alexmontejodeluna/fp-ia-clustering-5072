@@ -1,0 +1,23 @@
+name: Laboratorio
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  reproducir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Casos didácticos y controles
+        run: node --test modelo.test.js
+      - name: Comprobar HTML y resultados publicados
+        run: node generar.js --check
+      - name: Verificación independiente con aritmética exacta
+        run: python verificar.py

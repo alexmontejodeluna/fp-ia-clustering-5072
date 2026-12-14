@@ -1,0 +1,82 @@
+{
+  "raw": {
+    "partitions": 2047,
+    "train": {
+      "ids": "ABCDEFGHIJKL",
+      "kg": "000000111111",
+      "converted": "000111000111",
+      "pairs": 66,
+      "changed": [
+        "AD",
+        "AE",
+        "AF",
+        "AG",
+        "AH",
+        "AI",
+        "BD",
+        "BE",
+        "BF",
+        "BG",
+        "BH",
+        "BI",
+        "CD",
+        "CE",
+        "CF",
+        "CG",
+        "CH",
+        "CI",
+        "DJ",
+        "DK",
+        "DL",
+        "EJ",
+        "EK",
+        "EL",
+        "FJ",
+        "FK",
+        "FL",
+        "GJ",
+        "GK",
+        "GL",
+        "HJ",
+        "HK",
+        "HL",
+        "IJ",
+        "IK",
+        "IL"
+      ]
+    },
+    "test": {
+      "ids": "MNOPQR",
+      "kg": "001101",
+      "converted": "101001",
+      "pairs": 15,
+      "changed": [
+        "MN",
+        "MO",
+        "MQ",
+        "MR",
+        "NP",
+        "OP",
+        "PQ",
+        "PR"
+      ]
+    }
+  },
+  "z": {
+    "partitions": 2047,
+    "train": {
+      "ids": "ABCDEFGHIJKL",
+      "kg": "000000111111",
+      "converted": "000000111111",
+      "pairs": 66,
+      "changed": []
+    },
+    "test": {
+      "ids": "MNOPQR",
+      "kg": "001101",
+      "converted": "001101",
+      "pairs": 15,
+      "changed": []
+    }
+  }
+}
